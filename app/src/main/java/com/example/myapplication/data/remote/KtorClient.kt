@@ -9,6 +9,7 @@ import io.ktor.client.plugins.auth.*
 import io.ktor.client.plugins.auth.providers.*
 import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.plugins.logging.*
+import io.ktor.client.request.HttpRequestPipeline
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import io.ktor.serialization.kotlinx.json.*
@@ -37,8 +38,17 @@ object KtorClient {
             level = LogLevel.ALL
         }
 
+        install("TokenInterceptor") {
+            requestPipeline.intercept(HttpRequestPipeline.State) {
+                currentAccessToken?.let { token ->
+                    context.header("Authorization", "Bearer $token")
+                }
+            }
+        }
+
         install(Auth) {
             bearer {
+                sendWithoutRequest { true }
                 loadTokens {
                     currentAccessToken?.let { BearerTokens(it, "") }
                 }

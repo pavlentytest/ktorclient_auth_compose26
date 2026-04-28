@@ -11,10 +11,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.myapplication.data.local.TokenManager
+import com.example.myapplication.data.repository.AuthRepositoryImpl
 import com.example.myapplication.data.repository.PostsRepositoryImpl
 import com.example.myapplication.domain.model.Post
 import com.example.myapplication.domain.repository.PostsRepository
 import com.example.myapplication.domain.usecase.GetPostsUseCase
+import com.example.myapplication.domain.usecase.LoginUseCase
 import com.example.myapplication.presentation.model.PostListUiState
 
 
@@ -26,7 +29,7 @@ fun PostsListScreen(
     val context = LocalContext.current
 
     val viewModel = remember {
-        val repository: PostsRepository = PostsRepositoryImpl()
+        val repository: PostsRepository = PostsRepositoryImpl(TokenManager(context))
         val useCase = GetPostsUseCase(repository)
         PostsListViewModel(useCase)
     }
